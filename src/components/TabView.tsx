@@ -12,9 +12,12 @@ const TabView: React.FC<TabViewProps> = ({
 }) => {
     const { activeTab } = useTabs();
 
-    if (activeTab !== id) return null;
-
-    return <>{children}</>;
+    return <div
+        className="w-full h-full"
+        style={{
+            display: activeTab !== id ? "none" : "block",
+        }}
+    >{children}</div>;
 };
 
 export default TabView;
