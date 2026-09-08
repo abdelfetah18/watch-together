@@ -1,4 +1,4 @@
-import { FaUsers } from "react-icons/fa"
+// import { FaUsers } from "react-icons/fa"
 
 interface RoomProps {
     room: Room;
@@ -24,26 +24,27 @@ export default function Room({ room, joinRoom }: RoomProps) {
                 <div className="w-full flex flex-col gap-2">
                     <div className="w-full flex flex-col">
                         <div className="text-base text-gray-900 dark:text-gray-100 font-medium">{room.name}</div>
-                        <div className="text-sm text-gray-600 dark:text-gray-500">{room.bio}</div>
+                        {/* <div className="text-sm text-gray-600 dark:text-gray-500">{room.bio}</div> */}
                     </div>
                     <div className="w-full flex items-center flex-wrap gap-1">
                         {
                             // NOTE: ALLOW ONLY 5 Categories for a room
                             (room.categories as RoomCategory[]).map((category, index) => {
                                 return (
-                                    <div key={index} className="text-xs bg-gray-600 dark:bg-gray-600 text-indigo-50 rounded-full px-2">{category.name}</div>
+                                    <div key={index} className="text-xs bg-gray-600 dark:bg-zinc-700 text-indigo-50 rounded-full px-2">{category.name}</div>
                                 )
                             })
                         }
                     </div>
+                    <div className="text-xs text-zinc-400">{room.total_members} members</div>
                 </div>
                 <div className="w-full flex items-center justify-between">
-                    {joinRoom && (<button onClick={() => { joinRoom(room._id) }} className="w-fit text-sm text-indigo-50 font-medium  px-16 py-1 bg-primary-color hover:bg-indigo-600 text-center rounded-full duration-300 active:scale-110">Join</button>)}
+                    {joinRoom && (<button onClick={() => { joinRoom(room._id) }} className="w-full text-sm text-indigo-50 font-medium px-16 py-1 bg-zinc-700 hover:bg-zinc-600 text-center rounded-lg duration-300 active:scale-110">Join</button>)}
                     {!joinRoom && (<a href={"/room/" + room._id} className="w-fit text-sm text-indigo-50 font-medium  px-16 py-1 bg-primary-color hover:bg-indigo-600 text-center rounded-full duration-300 active:scale-110">Open</a>)}
-                    <div className="flex items-center text-gray-900 dark:text-indigo-100 font-medium">
+                    {/* <div className="flex items-center text-gray-900 dark:text-indigo-100 font-medium">
                         <div className="mr-2">{room.total_members}</div>
                         <FaUsers />
-                    </div>
+                    </div> */}
                 </div>
             </div>
         </div>
