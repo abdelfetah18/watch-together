@@ -40,7 +40,7 @@ export default function VideoPlayerView({ videoPlayerRef, room, videoId, setVide
             </div>
             <div className="w-full flex-grow flex flex-col items-center overflow-auto">
                 {
-                    videoId.length == 0 ? (
+                    !videoId ? (
                         <div className="w-full h-full flex flex-col items-center justify-center">
                             <div className="text-gray-500">
                                 {isAdmin

@@ -18,13 +18,13 @@ export default function createWebSocketServer(server: HttpServer): WSServer {
         const accessToken: string = cookies["access_token"] || url.searchParams.get("access_token");
 
         if (!accessToken) {
-            client.close(client.CLOSING, "No access_token.");
+            client.close(1000, "No access_token.");
             return;
         }
 
         const token_payload: JWTToken<AuthToken> = verifyToken(accessToken);
         if (!token_payload) {
-            client.close(client.CLOSING, "Bad access_token.");
+            client.close(1000, "Bad access_token.");
             return;
         }
 
@@ -33,7 +33,7 @@ export default function createWebSocketServer(server: HttpServer): WSServer {
 
         const room: Room = await roomRepository.getRoomById(room_id);
         if (!room) {
-            client.close(client.CLOSING, 'Room does not exist.');
+            client.close(1000, 'Room does not exist.');
             return;
         }
 

@@ -1,17 +1,18 @@
-import useVideoPlayer from "@/hooks/useVideoPlayer";
 import { updateVideoPlayerById } from "@/services/VideoPlayerService";
 import TabView from "./TabView";
 import VideoPlayerView from "./VideoPlayerView";
 import ChatView from "./ChatView";
 import MembersView from "./MembersView";
 import VideoPlayerSearchView from "./VideoPlayerSearchView";
+import { useContext } from "react";
+import VideoPlayerContext from "@/contexts/VideoPlayerContext";
 
 interface RoomViewsProps {
     room: Room;
 }
 
 export default function RoomViews({ room }: RoomViewsProps) {
-    const { videoPlayerRef, onReady, onPlay, onPause, onSync, videoId, setVideoId, timestampDiff } = useVideoPlayer({ room });
+    const { videoPlayerRef, onReady, onPlay, onPause, onSync, videoId, setVideoId, timestampDiff } = useContext(VideoPlayerContext);
     const selectVideoHandler = async (videoId: string): Promise<void> => {
         setVideoId(videoId);
         const videoPlayer = room.video_player as VideoPlayer;

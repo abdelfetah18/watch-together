@@ -35,9 +35,29 @@ class YoutubeVideoPlayerObject implements VideoPlayerObject {
         return this.ytPlayer.getCurrentTime();
     }
 
+    getDuration(): number {
+        return this.ytPlayer.getDuration();
+    }
+
     getPlayerState(): PlayerState {
         return this.ytPlayer.getPlayerState();
     }
+
+    getVideoInfo(): VideoInfo {
+        return {
+            title: this.ytPlayer.getVideoData().title,
+            author: this.ytPlayer.getVideoData().author,
+        };
+    }
+}
+
+export enum PlayerState {
+    UNSTARTED = -1,
+    ENDED = 0,
+    PLAYING = 1,
+    PAUSED = 2,
+    BUFFERING = 3,
+    CUED = 5,
 }
 
 export default function YoutubeVideoPlayer({ videoPlayerRef, videoId, onPause, onPlay, onReady }: YoutubeVideoPlayerProps) {

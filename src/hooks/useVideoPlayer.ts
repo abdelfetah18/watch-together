@@ -1,14 +1,37 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import UserContext from "@/contexts/UserContext";
 import useWebSocket from "@/hooks/useWebSocket";
+import { PlayerState } from "@/components/room/YoutubeVIdeoPlayer";
 
-export default function useVideoPlayer({ room }: { room: Room; }) {
+export type UseVideoPlayerReturn = {
+    videoPlayerRef: React.MutableRefObject<VideoPlayerObject>;
+    onReady: () => void;
+    onPlay: () => void;
+    onPause: () => void;
+    onSync: () => void;
+    togglePlay: () => void;
+    isPlaying: () => boolean;
+    seekTo: (timestamp: number) => void;
+    destroy: () => void;
+    videoId: string;
+    videoInfo: VideoInfo;
+    currentTime: number;
+    duration: number;
+    setVideoId: React.Dispatch<React.SetStateAction<string>>;
+    timestampDiff: number;
+}
+
+export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlayerReturn {
     const user = useContext(UserContext);
     const ws = useWebSocket();
     const isAdmin = user._id == (room.admin as User)?._id;
     const videoPlayerRef = useRef<VideoPlayerObject>(null);
-    const [videoId, setVideoId] = useState(room.video_player.video_id);
+
+    const [videoId, setVideoId] = useState(room.video_player?.video_id);
+    const [videoInfo, setVideoInfo] = useState<VideoInfo>({ title: "" });
     const [timestampDiff, setTimestampDiff] = useState(0);
+    const [currentTime, setCurrentTime] = useState(0);
+    const [duration, setDuration] = useState(0);
 
     const handleVideoPlayerPayload = (payload: VideoPlayerEventPayload): void => {
         if (!videoPlayerRef.current) {
@@ -54,7 +77,7 @@ export default function useVideoPlayer({ room }: { room: Room; }) {
             return;
         }
 
-        setVideoId(room.video_player.video_id);
+        setVideoId(room.video_player?.video_id);
         ws.connect(room._id);
         ws.ws.current.addEventListener("video_player", ({ detail }) => {
             handleVideoPlayerPayload(detail);
@@ -97,6 +120,16 @@ export default function useVideoPlayer({ room }: { room: Room; }) {
             videoPlayerRef.current.play();
             videoPlayerRef.current.update(videoPlayer.timestamp);
         }
+
+        setVideoInfo(videoPlayerRef.current.getVideoInfo());
+        setDuration(videoPlayerRef.current.getDuration());
+        const intervalId = setInterval(() => {
+            if (!videoPlayerRef.current) {
+                clearInterval(intervalId);
+                return;
+            }
+            setCurrentTime(videoPlayerRef.current.getCurrentTime());
+        }, 1000);
     }
 
     const onSync = () => {
@@ -110,14 +143,52 @@ export default function useVideoPlayer({ room }: { room: Room; }) {
         }
     }
 
+    const togglePlay = () => {
+        if (!videoPlayerRef.current) {
+            return;
+        }
+
+        if (videoPlayerRef.current.getPlayerState() == PlayerState.PLAYING) {
+            videoPlayerRef.current.pause();
+        } else {
+            videoPlayerRef.current.play();
+        }
+    }
+
+    const isPlaying = () => {
+        if (!videoPlayerRef.current) {
+            return false;
+        }
+
+        return videoPlayerRef.current.getPlayerState() == PlayerState.PLAYING;
+    }
+
+    const seekTo = (timestamp: number): void => {
+        videoPlayerRef.current.update(timestamp);
+    }
+
+    const destroy = () => {
+        setVideoInfo({ title: "", author: "" });
+        setCurrentTime(0);
+        setDuration(0);
+        setVideoId("");
+        videoPlayerRef.current.destroy();
+    }
+
     return {
         videoPlayerRef,
         onReady,
         onPlay,
         onPause,
         onSync,
-        videoId,
-        setVideoId,
+        togglePlay,
+        isPlaying,
+        seekTo,
+        destroy,
+        videoInfo,
+        currentTime,
+        duration,
         timestampDiff,
+        videoId, setVideoId,
     };
 }

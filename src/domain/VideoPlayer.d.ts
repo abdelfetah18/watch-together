@@ -21,12 +21,19 @@ enum PlayerState {
     CUED = 5,
 }
 
+interface VideoInfo {
+    title: string;
+    author?: string;
+}
+
 interface VideoPlayerObject {
     start(videoId: string);
     play();
     pause();
     update(timestamp: number);
     getCurrentTime(): number;
+    getDuration(): number;
     getPlayerState(): PlayerState;
+    getVideoInfo(): VideoInfo;
     destroy(): void;
 }
