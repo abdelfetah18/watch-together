@@ -1,7 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import UserContext from "@/contexts/UserContext";
 import useWebSocket from "@/hooks/useWebSocket";
-import { PlayerState } from "@/components/room/YoutubeVIdeoPlayer";
 
 export type UseVideoPlayerReturn = {
     videoPlayerRef: React.MutableRefObject<VideoPlayerObject>;
@@ -32,10 +31,17 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
     const [timestampDiff, setTimestampDiff] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(0);
+    const [playing, setPlaying] = useState(room.video_player?.is_playing ?? false);
+    const playingRef = useRef(playing);
     const videoIdRef = useRef(videoId);
     const handlePayloadRef = useRef<(payload: VideoPlayerEventPayload) => void>(() => {});
 
     videoIdRef.current = videoId;
+
+    const updatePlaying = (value: boolean) => {
+        playingRef.current = value;
+        setPlaying(value);
+    };
 
     const handleVideoPlayerPayload = (payload: VideoPlayerEventPayload): void => {
         if (!videoPlayerRef.current) {
@@ -61,10 +67,12 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
         setTimestampDiff(Math.abs(payload.data.timestamp - videoPlayerRef.current.getCurrentTime()));
 
         if (payload.action == "play") {
+            updatePlaying(true);
             videoPlayerRef.current.play();
         }
 
         if (payload.action == "pause") {
+            updatePlaying(false);
             videoPlayerRef.current.pause();
         }
 
@@ -106,6 +114,7 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
 
 
     const onPause = () => {
+        updatePlaying(false);
         if (!videoPlayerRef.current) {
             return;
         }
@@ -117,6 +126,7 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
     }
 
     const onPlay = () => {
+        updatePlaying(true);
         if (!videoPlayerRef.current) {
             return;
         }
@@ -129,7 +139,8 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
 
     const onReady = () => {
         const videoPlayer = room.video_player as VideoPlayer | undefined;
-        if (videoPlayer.is_playing) {
+        updatePlaying(videoPlayer?.is_playing ?? false);
+        if (videoPlayer?.is_playing) {
             videoPlayerRef.current.play();
             videoPlayerRef.current.update(videoPlayer.timestamp);
         }
@@ -161,19 +172,17 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
             return;
         }
 
-        if (videoPlayerRef.current.getPlayerState() == PlayerState.PLAYING) {
+        if (playingRef.current) {
+            updatePlaying(false);
             videoPlayerRef.current.pause();
         } else {
+            updatePlaying(true);
             videoPlayerRef.current.play();
         }
     }
 
     const isPlaying = () => {
-        if (!videoPlayerRef.current) {
-            return false;
-        }
-
-        return videoPlayerRef.current.getPlayerState() == PlayerState.PLAYING;
+        return playing;
     }
 
     const seekTo = (timestamp: number): void => {
