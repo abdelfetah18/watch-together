@@ -73,17 +73,26 @@ export default function YoutubeVideoPlayer({ videoPlayerRef, videoId, onPause, o
 
     useEffect(() => {
         const playerElement = document.createElement("div");
+        playerElement.style.width = "100%";
+        playerElement.style.height = "100%";
         containerRef.current.appendChild(playerElement);
 
         const youtubePlayer = new YT.Player(playerElement, {
             videoId,
             width: "100%",
+            height: "100%",
             events: {
                 onStateChange: () => {
                     if (youtubePlayer.getPlayerState() == YT.PlayerState.PAUSED) { onPause(); }
                     if (youtubePlayer.getPlayerState() == YT.PlayerState.PLAYING) { onPlay(); }
                 },
-                onReady: onReady,
+                onReady: (event) => {
+                    const iframe = event.target.getIframe();
+                    iframe.style.width = "100%";
+                    iframe.style.height = "100%";
+                    iframe.style.display = "block";
+                    onReady();
+                },
             },
             playerVars: {
                 // controls: 0,

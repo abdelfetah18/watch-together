@@ -1,6 +1,6 @@
 import { useContext, useEffect, useRef, useState } from "react";
 import UserContext from "@/contexts/UserContext";
-import useWebSocket from "@/hooks/useWebSocket";
+import WebSocketContext from "@/contexts/WebSocketContext";
 
 export type UseVideoPlayerReturn = {
     videoPlayerRef: React.MutableRefObject<VideoPlayerObject>;
@@ -22,7 +22,7 @@ export type UseVideoPlayerReturn = {
 
 export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlayerReturn {
     const user = useContext(UserContext);
-    const ws = useWebSocket();
+    const ws = useContext(WebSocketContext);
     const isAdmin = user._id == (room.admin as User)?._id;
     const videoPlayerRef = useRef<VideoPlayerObject>(null);
 
@@ -52,7 +52,7 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
             handleAction(payload);
         } else {
             if (payload.action == "sync") {
-                ws.ws.current?.send<VideoPlayerEventPayload>("video_player", { action: "update", data: { video_url: videoIdRef.current || "", timestamp: videoPlayerRef.current.getCurrentTime() } });
+                ws?.send<VideoPlayerEventPayload>("video_player", { action: "update", data: { video_url: videoIdRef.current || "", timestamp: videoPlayerRef.current.getCurrentTime() } });
             }
         }
     }
@@ -87,30 +87,27 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
     }
 
     useEffect(() => {
-        if (!room?._id) {
+        if (!room?._id || !ws) {
             return;
         }
 
         setVideoId(room.video_player?.video_id);
-        ws.connect(room._id);
-        const socket = ws.ws.current;
         const handleMessage = ({ detail }: CustomEvent<VideoPlayerEventPayload>) => {
             handlePayloadRef.current(detail);
         };
-        socket.addEventListener("video_player", handleMessage);
+        ws.addEventListener("video_player", handleMessage);
 
         const syncTimeout = setTimeout(() => {
             if (!isAdmin) {
-                socket.send<VideoPlayerEventPayload>("video_player", { action: "sync", data: { video_url: room.video_player?.video_id || "", timestamp: 0 } });
+                ws.send<VideoPlayerEventPayload>("video_player", { action: "sync", data: { video_url: room.video_player?.video_id || "", timestamp: 0 } });
             }
         }, 3000);
 
         return () => {
             clearTimeout(syncTimeout);
-            socket.removeEventListener("video_player", handleMessage);
-            socket.close();
+            ws.removeEventListener("video_player", handleMessage);
         };
-    }, [room?._id]);
+    }, [room?._id, ws]);
 
 
     const onPause = () => {
@@ -121,7 +118,7 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
 
         if (isAdmin) {
             let payload: VideoPlayerEventPayload = { action: "pause", data: { video_url: videoId, timestamp: videoPlayerRef.current.getCurrentTime() } };
-            ws.ws.current.send("video_player", payload)
+            ws?.send("video_player", payload)
         }
     }
 
@@ -133,7 +130,7 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
 
         if (isAdmin) {
             let payload: VideoPlayerEventPayload = { action: "play", data: { video_url: videoId, timestamp: videoPlayerRef.current.getCurrentTime() } };
-            ws.ws.current.send("video_player", payload)
+            ws?.send("video_player", payload)
         }
     }
 
@@ -163,7 +160,7 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
 
         if (!isAdmin) {
             let payload: VideoPlayerEventPayload = { action: "sync", data: { video_url: videoId, timestamp: videoPlayerRef.current.getCurrentTime() } };
-            ws.ws.current.send("video_player", payload)
+            ws?.send("video_player", payload)
         }
     }
 

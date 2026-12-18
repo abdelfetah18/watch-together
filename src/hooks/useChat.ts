@@ -1,28 +1,26 @@
-import { ChatEvent, WebSocketClient } from "@/domain/WebSocketClient";
+import { ChatEvent } from "@/domain/WebSocketClient";
+import WebSocketContext from "@/contexts/WebSocketContext";
 import { getMessages } from "@/services/RoomService";
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useState } from "react";
 
 export default function useChat(roomId: string) {
-    const wsRef = useRef<WebSocketClient>(null);
+    const ws = useContext(WebSocketContext);
     const [isLoading, setIsLoading] = useState(false);
     const [messages, setMessages] = useState([]);
 
     useEffect(() => {
         getMessagesHandler();
 
-        const hostname = location.host;
-        let url = "ws://localhost:4000/chat";
-        if (process.env.NODE_ENV == 'production') {
-            url = `${location.protocol.includes('https') ? 'wss' : 'ws'}:${hostname}/`;
+        if (!ws) {
+            return;
         }
 
-        wsRef.current = new WebSocketClient(new WebSocket(`${url}?room_id=${roomId}`));
-        wsRef.current.addEventListener("chat", chatCallback);
+        ws.addEventListener("chat", chatCallback);
 
         return () => {
-            wsRef.current.removeEventListener("chat", chatCallback);
+            ws.removeEventListener("chat", chatCallback);
         };
-    }, [roomId]);
+    }, [roomId, ws]);
 
     function chatCallback(chatEvent: ChatEvent): void {
         setMessages(state => [...state, chatEvent.detail]);
@@ -39,7 +37,7 @@ export default function useChat(roomId: string) {
     }
 
     function sendMessage(message: Message): void {
-        wsRef.current.send<{ message: string; type: string; }>("chat", { message: message.message, type: message.type });
+        ws?.send<{ message: string; type: string; }>("chat", { message: message.message, type: message.type });
         setMessages(state => [...state, message]);
     }
 
