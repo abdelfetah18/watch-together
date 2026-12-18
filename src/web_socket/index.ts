@@ -102,7 +102,7 @@ export default function createWebSocketServer(server: HttpServer): WSServer {
                     online_room.send_to_admin("video_player", payload);
                 }
 
-                if (online_room.admin()._id == client.userSession.user_id) {
+                if (action != "sync" && online_room.admin()._id == client.userSession.user_id) {
                     await videoPlayerRepository.updateVideoPlayerById((room.video_player as VideoPlayer)._id, {
                         is_playing: action == "play",
                         timestamp: payload.data.timestamp,
@@ -116,6 +116,7 @@ export default function createWebSocketServer(server: HttpServer): WSServer {
 
         client.on('close', (code, reason) => {
             console.log("client closed the connection: ", { code, reason });
+            online_room.close_connection(client);
         });
 
         online_room.new_connection(client);

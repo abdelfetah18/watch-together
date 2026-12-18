@@ -18,7 +18,7 @@ export default class WSRoom {
     }
 
     close_connection(client: ClientSocket): void {
-        this.clients = this.clients.filter(c => c.userSession.user_id != client.userSession.user_id);
+        this.clients = this.clients.filter(c => c !== client);
     }
 
     send_to_admin(eventName: WSEventNames, payload: any): void {

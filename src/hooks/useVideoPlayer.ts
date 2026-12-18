@@ -32,6 +32,10 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
     const [timestampDiff, setTimestampDiff] = useState(0);
     const [currentTime, setCurrentTime] = useState(0);
     const [duration, setDuration] = useState(0);
+    const videoIdRef = useRef(videoId);
+    const handlePayloadRef = useRef<(payload: VideoPlayerEventPayload) => void>(() => {});
+
+    videoIdRef.current = videoId;
 
     const handleVideoPlayerPayload = (payload: VideoPlayerEventPayload): void => {
         if (!videoPlayerRef.current) {
@@ -42,10 +46,12 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
             handleAction(payload);
         } else {
             if (payload.action == "sync") {
-                ws.ws.current.send<VideoPlayerEventPayload>("video_player", { action: "update", data: { video_url: videoId, timestamp: videoPlayerRef.current.getCurrentTime() } });
+                ws.ws.current?.send<VideoPlayerEventPayload>("video_player", { action: "update", data: { video_url: videoIdRef.current || "", timestamp: videoPlayerRef.current.getCurrentTime() } });
             }
         }
     }
+
+    handlePayloadRef.current = handleVideoPlayerPayload;
 
     const handleAction = (payload: VideoPlayerEventPayload) => {
         if (!videoPlayerRef.current) {
@@ -73,23 +79,30 @@ export default function useVideoPlayer({ room }: { room: Room; }): UseVideoPlaye
     }
 
     useEffect(() => {
-        if (!room) {
+        if (!room?._id) {
             return;
         }
 
         setVideoId(room.video_player?.video_id);
         ws.connect(room._id);
-        ws.ws.current.addEventListener("video_player", ({ detail }) => {
-            handleVideoPlayerPayload(detail);
-        });
+        const socket = ws.ws.current;
+        const handleMessage = ({ detail }: CustomEvent<VideoPlayerEventPayload>) => {
+            handlePayloadRef.current(detail);
+        };
+        socket.addEventListener("video_player", handleMessage);
 
-        // FIXME: Find a better way to handle this.
-        setTimeout(() => {
+        const syncTimeout = setTimeout(() => {
             if (!isAdmin) {
-                ws.ws.current.send<VideoPlayerEventPayload>("video_player", { action: "sync", data: { video_url: '', timestamp: 0 } });
+                socket.send<VideoPlayerEventPayload>("video_player", { action: "sync", data: { video_url: room.video_player?.video_id || "", timestamp: 0 } });
             }
         }, 3000);
-    }, [room]);
+
+        return () => {
+            clearTimeout(syncTimeout);
+            socket.removeEventListener("video_player", handleMessage);
+            socket.close();
+        };
+    }, [room?._id]);
 
 
     const onPause = () => {

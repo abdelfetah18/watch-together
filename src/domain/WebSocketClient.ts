@@ -37,4 +37,8 @@ export class WebSocketClient {
     send<Payload>(eventName: keyof WSEvent, payload: Payload) {
         this.ws.send(JSON.stringify({ eventName, payload }));
     }
+
+    close(): void {
+        this.ws.close();
+    }
 };

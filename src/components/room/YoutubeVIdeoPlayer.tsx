@@ -1,4 +1,4 @@
-import { MutableRefObject, useEffect } from "react";
+import { MutableRefObject, useEffect, useRef } from "react";
 
 interface YoutubeVideoPlayerProps {
     videoId: string;
@@ -9,10 +9,18 @@ interface YoutubeVideoPlayerProps {
 }
 
 class YoutubeVideoPlayerObject implements VideoPlayerObject {
-    constructor(private ytPlayer: YT.Player) { }
+    private isDestroyed = false;
+
+    constructor(private ytPlayer: YT.Player, private playerElement: HTMLElement) { }
 
     destroy() {
+        if (this.isDestroyed) {
+            return;
+        }
+
+        this.isDestroyed = true;
         this.ytPlayer.destroy();
+        this.playerElement.remove();
     }
 
     play() {
@@ -61,8 +69,13 @@ export enum PlayerState {
 }
 
 export default function YoutubeVideoPlayer({ videoPlayerRef, videoId, onPause, onPlay, onReady }: YoutubeVideoPlayerProps) {
+    const containerRef = useRef<HTMLDivElement>(null);
+
     useEffect(() => {
-        const youtubePlayer = new YT.Player("player", {
+        const playerElement = document.createElement("div");
+        containerRef.current.appendChild(playerElement);
+
+        const youtubePlayer = new YT.Player(playerElement, {
             videoId,
             width: "100%",
             events: {
@@ -80,14 +93,18 @@ export default function YoutubeVideoPlayer({ videoPlayerRef, videoId, onPause, o
             },
         });
 
-        videoPlayerRef.current = new YoutubeVideoPlayerObject(youtubePlayer);
+        const playerObject = new YoutubeVideoPlayerObject(youtubePlayer, playerElement);
+        videoPlayerRef.current = playerObject;
 
         return () => {
-            youtubePlayer.destroy();
+            playerObject.destroy();
+            if (videoPlayerRef.current === playerObject) {
+                videoPlayerRef.current = null;
+            }
         }
     }, []);
 
     return (
-        <div id="player" className="w-full h-full aspect-video rounded-lg"></div>
+        <div ref={containerRef} className="w-full h-full aspect-video rounded-lg"></div>
     )
 }
