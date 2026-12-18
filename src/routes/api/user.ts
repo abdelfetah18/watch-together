@@ -4,7 +4,7 @@ import { Request, Response, NextFunction } from 'express';
 export default async (req: Request, res: Response, nextR: NextFunction) => {
   let access_token = req.headers.authorization || req.cookies.access_token;
   if (!access_token) {
-    res.redirect("/user/sign_in");
+    res.status(401).json({ status: "error", message: "Access token not provided." });
     return;
   }
 
@@ -13,6 +13,6 @@ export default async (req: Request, res: Response, nextR: NextFunction) => {
     req.userSession = { access_token, ...is_valid.data };
     nextR();
   } catch (err) {
-    res.redirect("/user/sign_in");
+    res.status(401).json({ status: "error", message: "Invalid access token." });
   }
 }

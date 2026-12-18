@@ -9,19 +9,25 @@ export default function useUser() {
         profile_image: { url: "" },
         username: "",
     });
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         getUser();
     }, []);
 
     async function getUser() {
-        const result = await auth();
-        if (result.isSuccess()) {
-            setUser(result.value);
-        } else {
-            router.push("/user/sign_in");
+        try {
+            const result = await auth();
+            if (result.isSuccess()) {
+                console.log({ result });
+                setUser(result.value);
+            } else {
+                router.push("/user/sign_in");
+            }
+        } finally {
+            setIsLoading(false);
         }
     }
 
-    return { user };
+    return { user, isLoading };
 }

@@ -12,6 +12,7 @@ import useLoading from '@/hooks/useLoading';
 import Loading from '@/components/Loading';
 import useUser from '@/hooks/useUser';
 import UserContext from '@/contexts/UserContext';
+import AppLoading from '@/components/AppLoading';
 
 const inter = Roboto({ subsets: ['latin'], weight: ['100', '300', '400', '500', '700', '900'] });
 
@@ -22,7 +23,7 @@ const inter = Roboto({ subsets: ['latin'], weight: ['100', '300', '400', '500', 
 function MyApp({ Component, pageProps }) {
   const themeManager = useTheme();
   const loading = useLoading();
-  const { user } = useUser();
+  const { user, isLoading: isUserLoading } = useUser();
   const toastManager = useToast();
 
   useEffect(() => {
@@ -37,7 +38,11 @@ function MyApp({ Component, pageProps }) {
       <ThemeContext.Provider value={themeManager}>
         <LoadingContext.Provider value={loading}>
           <UserContext.Provider value={user}>
-            {!themeManager.isLoading && <Component {...pageProps} />}
+            {themeManager.isLoading || isUserLoading ? (
+              <AppLoading title="Loading..." description="Watch-Together is the ultimate platform for shared video experiences." />
+            ) : (
+              <Component {...pageProps} />
+            )}
             <Toast />
             <Loading />
           </UserContext.Provider>

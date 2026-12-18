@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "tsc && node dist/src/server.js",
     "build": "tsc -b && next build",
-    "start": "set NODE_ENV=production&& node dist/src/server.js",
+    "start": "export NODE_ENV=production && node dist/src/server.js",
     "lint": "next lint"
   },
   "dependencies": {
