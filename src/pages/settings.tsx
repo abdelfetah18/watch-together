@@ -3,6 +3,11 @@ import { useState } from "react";
 import App from "@/components/Layout/App";
 import PersonalInfoSettings from "@/components/PersonalInfoSettings";
 import { IconType } from "react-icons";
+import { protectedPageProps } from "@/utils/request_auth";
+
+export function getServerSideProps({ req }) {
+    return protectedPageProps(req);
+}
 
 type SettingTab = "Personal Info" | "Sessions"
 

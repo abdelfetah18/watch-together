@@ -1,7 +1,9 @@
+import { requireApiUserSession } from "@/utils/request_auth";
 import { messagesRepository, roomMemberRepository, roomRepository, videoPlayerRepository } from "@/repositories";
 
 export default async function handler(req, res) {
-    const userSession: UserSession = req.userSession;
+    const userSession = requireApiUserSession(req, res);
+    if (!userSession) return;
     const { room_id } = req.query;
 
     if (req.method == "GET") {

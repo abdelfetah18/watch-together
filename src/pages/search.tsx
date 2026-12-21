@@ -5,6 +5,11 @@ import { search } from "@/services/RoomService";
 import RoomsList from "@/components/room/RoomsList";
 import RoomsListSkeleton from "@/components/room/RoomsListSkeleton";
 import App from "@/components/Layout/App";
+import { protectedPageProps } from "@/utils/request_auth";
+
+export function getServerSideProps({ req }) {
+    return protectedPageProps(req);
+}
 
 export default function Search() {
     const [isLoading, setIsLoading] = useState(false);

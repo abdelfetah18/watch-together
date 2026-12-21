@@ -1,3 +1,4 @@
+import { requireApiUserSession } from "@/utils/request_auth";
 import { Formidable } from "formidable";
 import { userRepository } from "@/repositories";
 
@@ -8,6 +9,8 @@ export const config = {
 };
 
 export default function handler(req, res): void {
+    const userSession = requireApiUserSession(req, res);
+    if (!userSession) return;
     if (req.method == "POST") {
         let form = new Formidable();
         form.parse(req, async (err, fields, files) => {
@@ -18,8 +21,7 @@ export default function handler(req, res): void {
                     message: "something went wrong!"
                 });
             } else {
-                let userSession: UserSession = req.userSession;
-                // @ts-ignore
+                        // @ts-ignore
                 const asset = await userRepository.uploadProfileImage(userSession.user_id, files["profile_image"].filepath);
 
                 res.status(200).json({

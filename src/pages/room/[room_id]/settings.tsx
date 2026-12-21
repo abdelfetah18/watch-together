@@ -1,9 +1,14 @@
+import { protectedPageProps } from "@/utils/request_auth";
 import App from "@/components/Layout/App";
 import { TabsManager } from "@/components/TabsManager";
 import TabView from "@/components/TabView";
 import RoomSettingsSideBar from "@/components/RoomSettingsSideBar";
 import RoomProfileSettings from "@/components/RoomProfileSettings";
 import useRoomNew from "@/hooks/useRoomNew";
+
+export function getServerSideProps({ req }) {
+    return protectedPageProps(req);
+}
 
 export default function Settings() {
     const { isLoading, room } = useRoomNew();

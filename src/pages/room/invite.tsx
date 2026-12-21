@@ -1,8 +1,14 @@
 import { useEffect } from "react";
 import { verifyToken } from "@/utils/encryption";
 import { roomMemberRepository, roomRepository } from "@/repositories";
+import { getUserSession } from "@/utils/request_auth";
 
 export async function getServerSideProps({ req, query }) {
+    const userSession = getUserSession(req);
+    if (!userSession) {
+        return { redirect: { destination: "/user/sign_in", statusCode: 302 } };
+    }
+
     const token = query.token;
     const isValid: JWTToken<RoomInviteToken> = verifyToken(token);
 
@@ -16,7 +22,6 @@ export async function getServerSideProps({ req, query }) {
     }
 
     const roomId = isValid.data.room_id;
-    const userSession: UserSession = req.userSession;
     const room = await roomRepository.getRoomById(roomId);
 
     if (room && (room.admin as User)._id == userSession.user_id) {

@@ -1,8 +1,10 @@
+import { requireApiUserSession } from "@/utils/request_auth";
 import axios from 'axios';
 import yts from 'yt-search';
 const YT_API_KEY = process.env.YT_API_KEY;
 
 export default async function handler(req, res) {
+    if (!requireApiUserSession(req, res)) return;
     let { q } = req.query;
     let videos = [];
     let is_official_api = true;

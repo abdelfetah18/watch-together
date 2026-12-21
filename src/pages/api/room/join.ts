@@ -1,6 +1,9 @@
+import { requireApiUserSession } from "@/utils/request_auth";
 import { roomMemberRepository, roomRepository } from "@/repositories";
 
 export default async function handler(req, res) {
+    const userSession = requireApiUserSession(req, res);
+    if (!userSession) return;
     if (req.method != "POST") {
         res.status(405).json({
             status: "error",
@@ -11,7 +14,6 @@ export default async function handler(req, res) {
     }
 
     // TODO: Check if user already in the room.
-    const userSession: UserSession = req.userSession;
     const { room_id: roomId } = req.body;
     const room = await roomRepository.getRoomById(roomId);
 

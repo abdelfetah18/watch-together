@@ -4,6 +4,11 @@ import CreateRoomForm from "@/components/CreateRoomForm";
 import CreateRoomFormHeader from "@/components/CreateRoomFormHeader";
 import CreateRoomFormFooter from "@/components/CreateRoomFormFooter";
 import CreateRoomFormBody from "@/components/CreateRoomFormBody";
+import { protectedPageProps } from "@/utils/request_auth";
+
+export function getServerSideProps({ req }) {
+    return protectedPageProps(req);
+}
 
 export default function CreateRoom() {
     return (

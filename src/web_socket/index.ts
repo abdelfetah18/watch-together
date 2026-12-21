@@ -1,20 +1,23 @@
-import { Server as HttpServer } from 'http';
 import { Server as WSServer } from 'ws';
 import { verifyToken } from '../utils/encryption';
 import WSRoom from './WSRoom';
 import ClientSocket from './ClientSocket';
 import { messagesRepository, roomRepository, userRepository, videoPlayerRepository } from '../repositories';
 
-export default function createWebSocketServer(server: HttpServer): WSServer {
-    let ws: WSServer = process.env.NODE_ENV == "production" ? new WSServer({ server }, () => console.log('websocket server alive!')) : new WSServer({ port: 4000 }, () => console.log('websocket server alive on port:', 4000));
+export default function createWebSocketServer(): WSServer {
+    const port = Number.parseInt(process.env.WS_PORT || "4000", 10);
+    const ws = new WSServer({ host: "127.0.0.1", port, path: "/ws" }, () => {
+        console.log(`websocket server alive on 127.0.0.1:${port}/ws`);
+    });
     let ONLINE_ROOMS: Map<string, WSRoom> = new Map();
 
-    const host_url: string = process.env.HOST_URL || "http://localhost:4000";
-
     ws.on("connection", async (client: ClientSocket, request) => {
-        const url: URL = new URL(host_url + "/" + request.url);
+        const url: URL = new URL(request.url, "http://localhost");
         const room_id: string = url.searchParams.get("room_id");
-        const cookies = Object.fromEntries(request.headers.cookie.split(";").map(cookie => cookie.split("=")));
+        const cookies = Object.fromEntries((request.headers.cookie || "").split(";").filter(Boolean).map(cookie => {
+            const separator = cookie.indexOf("=");
+            return separator < 0 ? [cookie.trim(), ""] : [cookie.slice(0, separator).trim(), cookie.slice(separator + 1).trim()];
+        }));
         const accessToken: string = cookies["access_token"] || url.searchParams.get("access_token");
 
         if (!accessToken) {

@@ -1,3 +1,4 @@
+import { requireApiUserSession } from "@/utils/request_auth";
 import { Formidable } from "formidable";
 
 export const config = {
@@ -10,6 +11,7 @@ import { NextApiRequest, NextApiResponse } from "next";
 import { roomRepository } from "@/repositories";
 
 export default function handler(req: NextApiRequest, res: NextApiResponse): void {
+    if (!requireApiUserSession(req, res)) return;
     if (req.method == "POST") {
         var form = new Formidable();
         form.parse(req, async (err, fields, files) => {

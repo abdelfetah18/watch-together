@@ -3,6 +3,11 @@ import RoomsList from "@/components/room/RoomsList";
 import RoomsListSkeleton from "@/components/room/RoomsListSkeleton";
 import App from "@/components/Layout/App";
 import Navigation from "@/components/my_profile/Navigation";
+import { protectedPageProps } from "@/utils/request_auth";
+
+export function getServerSideProps({ req }) {
+    return protectedPageProps(req);
+}
 
 export default function Explore() {
     const { rooms, isLoading, joinRoomHandler } = useExploreRooms();

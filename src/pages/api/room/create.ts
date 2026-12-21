@@ -1,12 +1,14 @@
+import { requireApiUserSession } from "@/utils/request_auth";
 import { roomMemberRepository, roomRepository, videoPlayerRepository } from "@/repositories";
 
 export default async function handler(req, res) {
+    const userSession = requireApiUserSession(req, res);
+    if (!userSession) return;
     if (req.method != "POST") {
         res.status(405).json({ status: "error", data: ["method not found!"] });
         return
     }
 
-    const userSession: UserSession = req.userSession;
     const room: Room = req.body as Room;
 
     const errors = validateInput(room);

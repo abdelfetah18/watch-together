@@ -4,6 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { FormEvent, useState } from "react";
 import { FaExclamationTriangle, FaInfoCircle } from "react-icons/fa";
+import { getUserSession } from "@/utils/request_auth";
+
+export function getServerSideProps({ req }) {
+    return getUserSession(req)
+        ? { redirect: { destination: "/explore", statusCode: 302 } }
+        : { props: {} };
+}
 
 export default function SignIn() {
     const router = useRouter();

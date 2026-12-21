@@ -7,6 +7,11 @@ import RoomViews from "@/components/RoomViews";
 import VideoPlayerContext from "@/contexts/VideoPlayerContext";
 import useVideoPlayer from "@/hooks/useVideoPlayer";
 import { RoomWebSocketProvider } from "@/contexts/WebSocketContext";
+import { protectedPageProps } from "@/utils/request_auth";
+
+export function getServerSideProps({ req }) {
+    return protectedPageProps(req);
+}
 
 function RoomContent({ room }: { room: Room }) {
     const useVideoPlayerValue = useVideoPlayer({ room });

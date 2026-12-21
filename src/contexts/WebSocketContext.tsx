@@ -13,8 +13,8 @@ export function RoomWebSocketProvider({ roomId, children }: { roomId: string; ch
 
         const hostname = location.host;
         const websocketUrl = process.env.NODE_ENV === "production"
-            ? `${location.protocol.includes("https") ? "wss" : "ws"}:${hostname}/`
-            : "ws://localhost:4000/";
+            ? `${location.protocol.includes("https") ? "wss" : "ws"}://${hostname}/ws`
+            : "ws://localhost:4000/ws";
         const socketClient = new WebSocketClient(new WebSocket(`${websocketUrl}?room_id=${roomId}`));
         setClient(socketClient);
 
