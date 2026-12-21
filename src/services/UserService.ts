@@ -27,6 +27,18 @@ export async function signUp(username: string, email: string, password: string):
     }
 }
 
+export async function signOut(): Promise<Result<string, void>> {
+    try {
+        await axios.post("/api/auth/sign_out");
+        return Result.success(undefined);
+    } catch (error) {
+        if (error.response) {
+            return Result.failure(error.response.data.message);
+        }
+        return Result.failure("Unable to sign out. Please try again.");
+    }
+}
+
 
 export async function auth(): Promise<Result<string, User>> {
     try {

@@ -1,9 +1,10 @@
-import { FaKey, FaLaptop, FaUser } from "react-icons/fa";
+import { FaKey, FaLaptop, FaSignOutAlt, FaUser } from "react-icons/fa";
 import { useState } from "react";
 import App from "@/components/Layout/App";
 import PersonalInfoSettings from "@/components/PersonalInfoSettings";
 import { IconType } from "react-icons";
 import { protectedPageProps } from "@/utils/request_auth";
+import Link from "next/link";
 
 export function getServerSideProps({ req }) {
     return protectedPageProps(req);
@@ -48,6 +49,15 @@ const SettingsList = ({ useSelect }) => {
             <div className="w-full px-4 py-2 text-lg text-gray-50">Settings</div>
             <Menu key={0} useSelect={useSelect} title={"Account"} items={account_settings} />
             <Menu key={1} useSelect={useSelect} title={"Security"} items={security_settings} />
+            <div className="absolute bottom-3 w-full px-2">
+                <Link
+                    href="/user/sign_out"
+                    className="px-2 py-2 w-full flex items-center gap-2 rounded-lg text-sm text-red-400 hover:bg-zinc-800"
+                >
+                    <FaSignOutAlt className="text-lg" />
+                    <span className="ml-2 font-medium">Log out</span>
+                </Link>
+            </div>
         </div>
     )
 }
