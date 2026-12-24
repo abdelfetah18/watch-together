@@ -1,9 +1,7 @@
 import { auth } from "@/services/UserService";
-import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
 
 export default function useUser() {
-    const router = useRouter();
     const [user, setUser] = useState<User>({
         _id: "",
         profile_image: { url: "" },
@@ -21,8 +19,6 @@ export default function useUser() {
             if (result.isSuccess()) {
                 console.log({ result });
                 setUser(result.value);
-            } else {
-                router.push("/user/sign_in");
             }
         } finally {
             setIsLoading(false);
