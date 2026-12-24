@@ -3,10 +3,6 @@
 `Watch-Together` is the ultimate platform for shared video experiences. Whether you're miles apart or just next door, our innovative product brings people together in a whole new way. Say goodbye to watching videos alone and hello to interactive entertainment!
 
 
-
-**Preview:** [https://watch-together-uvdn.onrender.com](https://watch-together-uvdn.onrender.com)
-
-
 ## **How it works ?**
 
 
